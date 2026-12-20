@@ -1,12 +1,15 @@
+mod id;
+mod order;
+
 use std::ops::Add;
 use std::ops::Mul;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MoneyError {
     Overflow,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Money(u64);
 
 impl Money {
@@ -35,7 +38,7 @@ impl Mul<Quantity> for Money {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum QuantityError {
     OutOfRange,
 }
@@ -43,7 +46,7 @@ pub enum QuantityError {
 const QUANTITY_MIN: u64 = 1;
 const QUANTITY_MAX: u64 = 10;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Quantity(u64);
 
 impl Quantity {
@@ -76,6 +79,7 @@ mod tests {
         let money2 = Money::new(200);
         let result = money1 + money2;
         assert!(result.is_err());
+        assert_eq!(result, Err(MoneyError::Overflow));
     }
 
     #[test]
