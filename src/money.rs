@@ -1,8 +1,11 @@
 use std::ops::Add;
 use std::ops::Mul;
+use thiserror::Error;
+use crate::number::Number;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Error, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PriceError {
+    #[error("u64 overflow")]
     Overflow,
 }
 
@@ -35,8 +38,21 @@ impl Mul<Quantity> for Price {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+impl Number for Price {
+    fn number(&self) -> u64 {
+        self.0
+    }
+}
+
+impl Number for Quantity {
+    fn number(&self) -> u64 {
+        self.0
+    }
+}
+
+#[derive(Error, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum QuantityError {
+    #[error("between 1 to 10")]
     OutOfRange,
 }
 

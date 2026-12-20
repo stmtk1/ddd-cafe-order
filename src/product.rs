@@ -1,7 +1,9 @@
 use crate::money::Price;
+use thiserror::Error;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Error, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProductError {
+    #[error("product name is empty")]
     NameEmpty,
 }
 
@@ -20,6 +22,14 @@ impl Product {
         Ok(Self {
             name, price: Price::new(price),
         })
+    }
+    
+    pub fn price(&self) -> Price {
+        self.price
+    }
+
+    pub fn name(&self) -> String {
+        self.name.clone()
     }
 }
 
