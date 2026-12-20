@@ -18,20 +18,20 @@ impl Money {
 impl Add for Money {
     type Output = Result<Self, MoneyError>;
     fn add(self, rhs: Self) -> Result<Self, MoneyError> {
-        if self.0 > u64::MAX - rhs.0 {
-            return Err(MoneyError::Overflow);
-        }
-        Ok(Self(self.0 + rhs.0))
+        self.0
+            .checked_add(rhs.0)
+            .map(Money)
+            .ok_or(MoneyError::Overflow)
     }
 }
 
 impl Mul<Quantity> for Money {
     type Output = Result<Self, MoneyError>;
     fn mul(self, rhs: Quantity) -> Result<Self, MoneyError> {
-        if rhs.0 != 0 && self.0 > u64::MAX / rhs.0 {
-            return Err(MoneyError::Overflow);
-        }
-        Ok(Self(self.0 * rhs.0))
+        self.0
+            .checked_mul(rhs.0)
+            .map(Money)
+            .ok_or(MoneyError::Overflow)
     }
 }
 
@@ -40,12 +40,15 @@ pub enum QuantityError {
     OutOfRange,
 }
 
+const QUANTITY_MIN: u64 = 1;
+const QUANTITY_MAX: u64 = 10;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Quantity(u64);
 
 impl Quantity {
     pub fn new(val: u64) -> Result<Self, QuantityError> {
-        if val > 10 || val == 0 {
+        if !(QUANTITY_MIN..=QUANTITY_MAX).contains(&val) {
             return Err(QuantityError::OutOfRange);
         }
 
@@ -92,7 +95,9 @@ mod tests {
         let quantity2 = Quantity::new(11);
 
         assert!(quantity1.is_err());
+        assert_eq!(quantity1, Err(QuantityError::OutOfRange));
         assert!(quantity2.is_err());
+        assert_eq!(quantity2, Err(QuantityError::OutOfRange));
     }
 
     #[test]
@@ -112,5 +117,6 @@ mod tests {
         assert!(quantity.is_ok());
         let result = money * quantity.unwrap();
         assert!(result.is_err());
+        assert_eq!(result, Err(MoneyError::Overflow));
     }
 }
