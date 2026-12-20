@@ -2,36 +2,36 @@ use std::ops::Add;
 use std::ops::Mul;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MoneyError {
+pub enum PriceError {
     Overflow,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Money(u64);
+pub struct Price(u64);
 
-impl Money {
+impl Price {
     pub fn new(val: u64) -> Self {
         Self(val)
     }
 }
 
-impl Add for Money {
-    type Output = Result<Self, MoneyError>;
-    fn add(self, rhs: Self) -> Result<Self, MoneyError> {
+impl Add for Price {
+    type Output = Result<Self, PriceError>;
+    fn add(self, rhs: Self) -> Result<Self, PriceError> {
         self.0
             .checked_add(rhs.0)
-            .map(Money)
-            .ok_or(MoneyError::Overflow)
+            .map(Price)
+            .ok_or(PriceError::Overflow)
     }
 }
 
-impl Mul<Quantity> for Money {
-    type Output = Result<Self, MoneyError>;
-    fn mul(self, rhs: Quantity) -> Result<Self, MoneyError> {
+impl Mul<Quantity> for Price {
+    type Output = Result<Self, PriceError>;
+    fn mul(self, rhs: Quantity) -> Result<Self, PriceError> {
         self.0
             .checked_mul(rhs.0)
-            .map(Money)
-            .ok_or(MoneyError::Overflow)
+            .map(Price)
+            .ok_or(PriceError::Overflow)
     }
 }
 
@@ -62,21 +62,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_money_add_success() {
-        let money1 = Money::new(100);
-        let money2 = Money::new(200);
-        let result = money1 + money2;
+    fn test_price_add_success() {
+        let price1 = Price::new(100);
+        let price2 = Price::new(200);
+        let result = price1 + price2;
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), Money::new(300));
+        assert_eq!(result.unwrap(), Price::new(300));
     }
 
     #[test]
-    fn test_money_add_fail() {
-        let money1 = Money::new(u64::MAX - 199);
-        let money2 = Money::new(200);
-        let result = money1 + money2;
+    fn test_price_add_fail() {
+        let price1 = Price::new(u64::MAX - 199);
+        let price2 = Price::new(200);
+        let result = price1 + price2;
         assert!(result.is_err());
-        assert_eq!(result, Err(MoneyError::Overflow));
+        assert_eq!(result, Err(PriceError::Overflow));
     }
 
     #[test]
@@ -102,22 +102,22 @@ mod tests {
     }
 
     #[test]
-    fn test_money_multiply_success() {
-        let money = Money::new(100);
+    fn test_price_multiply_success() {
+        let price = Price::new(100);
         let quantity = Quantity::new(2);
         assert!(quantity.is_ok());
-        let result = money * quantity.unwrap();
+        let result = price * quantity.unwrap();
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), Money::new(200));
+        assert_eq!(result.unwrap(), Price::new(200));
     }
 
     #[test]
-    fn test_money_multiply_fail() {
-        let money = Money::new(u64::MAX / 2);
+    fn test_price_multiply_fail() {
+        let price = Price::new(u64::MAX / 2);
         let quantity = Quantity::new(4);
         assert!(quantity.is_ok());
-        let result = money * quantity.unwrap();
+        let result = price * quantity.unwrap();
         assert!(result.is_err());
-        assert_eq!(result, Err(MoneyError::Overflow));
+        assert_eq!(result, Err(PriceError::Overflow));
     }
 }

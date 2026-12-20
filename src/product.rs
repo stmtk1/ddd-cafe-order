@@ -1,4 +1,4 @@
-use crate::money::Money;
+use crate::money::Price;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProductError {
@@ -8,7 +8,7 @@ pub enum ProductError {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Product {
     name: String,
-    price: Money,
+    price: Price,
 }
 
 impl Product {
@@ -18,7 +18,7 @@ impl Product {
         }
         
         Ok(Self {
-            name, price: Money::new(price),
+            name, price: Price::new(price),
         })
     }
 }
@@ -35,7 +35,7 @@ mod tests {
         assert_eq!(
             product.unwrap(), Product {
                 name: String::from("new product"),
-                price: Money::new(100),
+                price: Price::new(100),
             }
         );
     }
